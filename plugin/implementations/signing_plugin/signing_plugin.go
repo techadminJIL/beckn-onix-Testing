@@ -23,8 +23,10 @@ func createSigningString(payload []byte, createdTimestamp, expiredTimestamp int6
 	hashSum := hasher.Sum(nil)
 	digestB64 := base64.StdEncoding.EncodeToString(hashSum)
 
-	return fmt.Sprintf("(created): %d\n(expires): %d\ndigest: BLAKE-512=%s",
-		createdTimestamp, expiredTimestamp, digestB64)
+	// commenting for now as we are not sending timestamp for verification
+	// return fmt.Sprintf("(created): %d\n(expires): %d\ndigest: BLAKE-512=%s",
+	// 	createdTimestamp, expiredTimestamp, digestB64)
+	return string(digestB64)
 }
 
 func SignerFunc(signingString []byte, privateKeyBase64 string) ([]byte, error) {
@@ -56,6 +58,9 @@ func (s *Signing) Sign(ctx context.Context, body []byte, keyID string) (string, 
 	if err != nil {
 		return "", err
 	}
+
+	fmt.Println("Created timestamp from signing : ", createdTimestamp)
+	fmt.Println("Expired timestamp from signing : ", expiredTimestamp)
 
 	return signature, nil
 }
