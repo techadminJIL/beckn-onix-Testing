@@ -78,38 +78,50 @@ func (pm *PluginManager) LoadPluginByID(pluginID string) (interface{}, error) {
 	}
 
 	finalPluginDir := pm.pluginDir + "/" + pluginName
-
-	// pluginPath := filepath.Join(pm.pluginDir, pluginName+".so")
 	pluginPath := filepath.Join(finalPluginDir, pluginName+".so")
+
 	p, err := plugin.Open(pluginPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open plugin %s: %w", pluginName, err)
 	}
 
-	symbol, err := p.Lookup("GetPlugin")
+	// Lookup the Provider symbol
+	symbol, err := p.Lookup("Provider")
 	if err != nil {
-		return nil, fmt.Errorf("failed to find GetPlugin function in plugin %s: %w", pluginName, err)
+		return nil, fmt.Errorf("failed to find Provider symbol in plugin %s: %w", pluginName, err)
 	}
 
+	// Initialize the plugin instance
 	var instance interface{}
-	if getSignerProvider, ok := symbol.(func() SignerProvider); ok {
-		provider := getSignerProvider()
-		instance, err = provider.New(context.Background(), pluginConfig)
-	} else if getVerifierProvider, ok := symbol.(func() ValidatorProvider); ok {
-		provider := getVerifierProvider()
-		instance, err = provider.New(context.Background(), pluginConfig)
-	} else {
-		return nil, fmt.Errorf("plugin %s does not match expected types", pluginName)
-	}
 
-	if err != nil {
-		return nil, fmt.Errorf("failed to initialize plugin %s: %w", pluginName, err)
+	switch pluginID {
+	case "signing_plugin":
+		provider, ok := symbol.(SignerProvider)
+		if !ok {
+			return nil, fmt.Errorf("plugin %s does not match expected SignerProvider type", pluginName)
+		}
+		instance, err = provider.New(context.Background(), pluginConfig)
+		if err != nil {
+			return nil, fmt.Errorf("failed to initialize plugin %s: %w", pluginName, err)
+		}
+	case "verification_plugin":
+		provider, ok := symbol.(ValidatorProvider)
+		if !ok {
+			return nil, fmt.Errorf("plugin %s does not match expected ValidatorProvider type", pluginName)
+		}
+		instance, err = provider.New(context.Background(), pluginConfig)
+		if err != nil {
+			return nil, fmt.Errorf("failed to initialize plugin %s: %w", pluginName, err)
+		}
+	default:
+		return nil, fmt.Errorf("unknown plugin ID: %s", pluginID)
 	}
 
 	pm.plugins[pluginID] = instance
 	return instance, nil
 }
 
+// GetSigner loads and returns the signing plugin instance
 func (pm *PluginManager) GetSigner() (Signer, error) {
 	instance, err := pm.LoadPluginByID("signing_plugin")
 	if err != nil {
@@ -123,6 +135,7 @@ func (pm *PluginManager) GetSigner() (Signer, error) {
 	return signer, nil
 }
 
+// GetVerifier loads and returns the verification plugin instance
 func (pm *PluginManager) GetVerifier() (Validator, error) {
 	instance, err := pm.LoadPluginByID("verification_plugin")
 	if err != nil {
