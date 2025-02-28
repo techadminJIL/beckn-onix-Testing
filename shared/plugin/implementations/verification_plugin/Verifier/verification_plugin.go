@@ -1,4 +1,4 @@
-package main
+package Verifier
 
 import (
 	"context"
@@ -10,8 +10,6 @@ import (
 	"time"
 
 	"golang.org/x/crypto/blake2b"
-
-	plugins "plugins/shared/plugin"
 )
 
 // Config struct for Verifier.
@@ -121,13 +119,3 @@ func createSigningString(payload []byte, createdTimestamp, expiredTimestamp int6
 
 	return fmt.Sprintf("(created): %d\n(expires): %d\ndigest: BLAKE-512=%s", createdTimestamp, expiredTimestamp, digestB64)
 }
-
-// VerifierProvider provides instances of Verifier.
-type VerifierProvider struct{}
-
-// New initializes a new Verifier instance.
-func (vp *VerifierProvider) New(ctx context.Context, config map[string]string) (plugins.Validator, error) {
-	return New(ctx, &Config{})
-}
-
-var Provider = VerifierProvider{}

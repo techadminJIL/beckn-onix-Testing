@@ -1,4 +1,4 @@
-package main
+package Signer
 
 import (
 	"context"
@@ -62,43 +62,6 @@ func TestSign_InvalidPrivateKey(t *testing.T) {
 	config := SigningConfig{TTL: 3600}
 	signer, _ := NewSigner(context.Background(), config)
 	_, err := signer.Sign(context.Background(), []byte("test payload"), "invalid_key")
-	assert.Error(t, err)
-}
-
-func TestParseConfig_Success(t *testing.T) {
-	config := map[string]string{"ttl": "3600"}
-	parsedConfig, err := parseConfig(config)
-
-	assert.NoError(t, err)
-	assert.Equal(t, int64(3600), parsedConfig.TTL)
-}
-
-func TestParseConfig_MissingTTL(t *testing.T) {
-	config := map[string]string{}
-	_, err := parseConfig(config)
-	assert.Error(t, err)
-}
-
-func TestParseConfig_InvalidTTL(t *testing.T) {
-	config := map[string]string{"ttl": "invalid"}
-	_, err := parseConfig(config)
-	assert.Error(t, err)
-}
-
-func TestSignerProvider_New_Success(t *testing.T) {
-	provider := SignerProvider{}
-	config := map[string]string{"ttl": "3600"}
-
-	signer, err := provider.New(context.Background(), config)
-	assert.NoError(t, err)
-	assert.NotNil(t, signer)
-}
-
-func TestSignerProvider_New_InvalidConfig(t *testing.T) {
-	provider := SignerProvider{}
-	config := map[string]string{"ttl": "invalid"}
-
-	_, err := provider.New(context.Background(), config)
 	assert.Error(t, err)
 }
 

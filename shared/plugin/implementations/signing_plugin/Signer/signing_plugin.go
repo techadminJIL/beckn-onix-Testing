@@ -1,4 +1,4 @@
-package main
+package Signer
 
 import (
 	"context"
@@ -6,12 +6,9 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 
 	"golang.org/x/crypto/blake2b"
-
-	plugins "plugins/shared/plugin"
 )
 
 // SigningConfig holds the configuration for the signing process.
@@ -79,34 +76,3 @@ func (s *SignerImpl) Sign(ctx context.Context, body []byte, privateKeyBase64 str
 
 	return base64.StdEncoding.EncodeToString(signature), nil
 }
-
-// parseConfig converts a map of configuration values into a SigningConfig struct.
-func parseConfig(config map[string]string) (SigningConfig, error) {
-	ttlStr, exists := config["ttl"]
-	if !exists {
-		return SigningConfig{}, errors.New("ttl not found in config")
-	}
-
-	ttl, err := strconv.ParseInt(ttlStr, 10, 64)
-	if err != nil {
-		return SigningConfig{}, fmt.Errorf("invalid ttl value: %w", err)
-	}
-
-	return SigningConfig{TTL: ttl}, nil
-}
-
-// SignerProvider implements the plugin.SignerProvider interface.
-type SignerProvider struct{}
-
-// New creates a new SignerImpl instance using the provided configuration.
-func (p SignerProvider) New(ctx context.Context, config map[string]string) (plugins.Signer, error) {
-	cfg, err := parseConfig(config)
-	if err != nil {
-		return nil, fmt.Errorf("invalid config: %w", err)
-	}
-
-	return NewSigner(ctx, cfg)
-}
-
-// Provider is the exported symbol that the plugin manager will look for.
-var Provider = SignerProvider{}
