@@ -31,7 +31,7 @@ func signTestData(privateKeyBase64 string, body []byte, createdAt, expiresAt int
 }
 
 // TestVerify_Success ensures the verification works with a valid payload.
-func TestVerify_Success(t *testing.T) {
+func TestVerifySuccess(t *testing.T) {
 	privateKeyBase64, publicKeyBase64 := generateTestKeyPair()
 
 	createdAt := time.Now().Unix()
@@ -53,7 +53,7 @@ func TestVerify_Success(t *testing.T) {
 }
 
 // TestVerify_MissingAuthHeader checks if missing Authorization header causes an error.
-func TestVerify_MissingAuthHeader(t *testing.T) {
+func TestVerifyMissingAuthHeader(t *testing.T) {
 	verifier, _ := New(context.Background(), &Config{})
 
 	valid, err := verifier.Verify(context.Background(), []byte("test payload"), []byte(""), "dummyPublicKey")
@@ -62,7 +62,7 @@ func TestVerify_MissingAuthHeader(t *testing.T) {
 }
 
 // TestVerify_MalformedHeader ensures that malformed headers return an error.
-func TestVerify_MalformedHeader(t *testing.T) {
+func TestVerifyMalformedHeader(t *testing.T) {
 	verifier, _ := New(context.Background(), &Config{})
 
 	header := `Authorization: InvalidSignature created="wrong"`
@@ -73,7 +73,7 @@ func TestVerify_MalformedHeader(t *testing.T) {
 }
 
 // TestVerify_InvalidBase64Signature ensures that an invalid base64 signature is handled correctly.
-func TestVerify_InvalidBase64Signature(t *testing.T) {
+func TestVerifyInvalidBase64Signature(t *testing.T) {
 	_, publicKeyBase64 := generateTestKeyPair()
 
 	createdAt := time.Now().Unix()
@@ -92,7 +92,7 @@ func TestVerify_InvalidBase64Signature(t *testing.T) {
 }
 
 // TestVerify_ExpiredSignature ensures expired timestamps are rejected.
-func TestVerify_ExpiredSignature(t *testing.T) {
+func TestVerifyExpiredSignature(t *testing.T) {
 	privateKeyBase64, publicKeyBase64 := generateTestKeyPair()
 
 	createdAt := time.Now().Unix() - 7200 // 2 hours ago
@@ -114,7 +114,7 @@ func TestVerify_ExpiredSignature(t *testing.T) {
 }
 
 // TestVerify_FutureSignature ensures future timestamps are rejected.
-func TestVerify_FutureSignature(t *testing.T) {
+func TestVerifyFutureSignature(t *testing.T) {
 	privateKeyBase64, publicKeyBase64 := generateTestKeyPair()
 
 	createdAt := time.Now().Unix() + 3600 // 1 hour in the future
@@ -136,7 +136,7 @@ func TestVerify_FutureSignature(t *testing.T) {
 }
 
 // TestVerify_InvalidPublicKey ensures that a wrong public key results in verification failure.
-func TestVerify_InvalidPublicKey(t *testing.T) {
+func TestVerifyInvalidPublicKey(t *testing.T) {
 	privateKeyBase64, _ := generateTestKeyPair()
 	_, wrongPublicKeyBase64 := generateTestKeyPair() // Generate a different key
 

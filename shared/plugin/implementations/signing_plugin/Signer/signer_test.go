@@ -11,12 +11,14 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// generateTestKeys generates a test private and public key pair in base64 encoding.
 func generateTestKeys() (string, string) {
 	publicKey, privateKey, _ := ed25519.GenerateKey(nil)
 	return base64.StdEncoding.EncodeToString(privateKey), base64.StdEncoding.EncodeToString(publicKey)
 }
 
-func TestCreateSigningString_Success(t *testing.T) {
+// TestCreateSigningStringSuccess tests the creation of a signing string with valid inputs.
+func TestCreateSigningStringSuccess(t *testing.T) {
 	createdAt := time.Now().Unix()
 	expiresAt := createdAt + 3600
 	body := []byte("test payload")
@@ -28,12 +30,14 @@ func TestCreateSigningString_Success(t *testing.T) {
 	assert.Contains(t, signString, "digest: BLAKE-512=")
 }
 
-func TestCreateSigningString_HashError(t *testing.T) {
+// TestCreateSigningStringHashError tests the creation of a signing string with a nil body.
+func TestCreateSigningStringHashError(t *testing.T) {
 	_, err := createSigningString(nil, time.Now().Unix(), time.Now().Unix()+3600)
 	assert.NoError(t, err)
 }
 
-func TestSignData_Success(t *testing.T) {
+// TestSignDataSuccess tests the signing of data with a valid private key.
+func TestSignDataSuccess(t *testing.T) {
 	privateKey, _ := generateTestKeys()
 	signString := []byte("test signing string")
 	signature, err := signData(signString, privateKey)
@@ -42,13 +46,15 @@ func TestSignData_Success(t *testing.T) {
 	assert.NotEmpty(t, signature)
 }
 
-func TestSignData_InvalidPrivateKey(t *testing.T) {
+// TestSignDataInvalidPrivateKey tests signing data with an invalid private key.
+func TestSignDataInvalidPrivateKey(t *testing.T) {
 	signString := []byte("test signing string")
 	_, err := signData(signString, "invalid_key")
 	assert.Error(t, err)
 }
 
-func TestSign_Success(t *testing.T) {
+// TestSignSuccess tests the Sign function using a valid private key.
+func TestSignSuccess(t *testing.T) {
 	privateKey, _ := generateTestKeys()
 	config := SigningConfig{TTL: 3600}
 	signer, _ := NewSigner(context.Background(), config)
@@ -58,13 +64,15 @@ func TestSign_Success(t *testing.T) {
 	assert.NotEmpty(t, signature)
 }
 
-func TestSign_InvalidPrivateKey(t *testing.T) {
+// TestSignInvalidPrivateKey tests the Sign function with an invalid private key.
+func TestSignInvalidPrivateKey(t *testing.T) {
 	config := SigningConfig{TTL: 3600}
 	signer, _ := NewSigner(context.Background(), config)
 	_, err := signer.Sign(context.Background(), []byte("test payload"), "invalid_key")
 	assert.Error(t, err)
 }
 
+// TestCreateSigningString_EmptyPayload tests creating a signing string with an empty payload.
 func TestCreateSigningString_EmptyPayload(t *testing.T) {
 	createdAt := time.Now().Unix()
 	expiresAt := createdAt + 3600
@@ -76,7 +84,8 @@ func TestCreateSigningString_EmptyPayload(t *testing.T) {
 	assert.Contains(t, signString, "digest: BLAKE-512=")
 }
 
-func TestCreateSigningString_LargePayload(t *testing.T) {
+// TestCreateSigningStringLargePayload tests creating a signing string with a large payload.
+func TestCreateSigningStringLargePayload(t *testing.T) {
 	createdAt := time.Now().Unix()
 	expiresAt := createdAt + 3600
 	largePayload := make([]byte, 10*1024*1024) // 10MB payload
@@ -88,7 +97,8 @@ func TestCreateSigningString_LargePayload(t *testing.T) {
 	assert.Contains(t, signString, "digest: BLAKE-512=")
 }
 
-func TestCreateSigningString_ZeroTimestamps(t *testing.T) {
+// TestCreateSigningStringZeroTimestamps tests creating a signing string with zero timestamps.
+func TestCreateSigningStringZeroTimestamps(t *testing.T) {
 	signString, err := createSigningString([]byte("test"), 0, 0)
 	assert.NoError(t, err)
 	assert.Contains(t, signString, "(created): 0")
@@ -96,7 +106,8 @@ func TestCreateSigningString_ZeroTimestamps(t *testing.T) {
 	assert.Contains(t, signString, "digest: BLAKE-512=")
 }
 
-func TestCreateSigningString_ExpiresBeforeCreated(t *testing.T) {
+// TestCreateSigningStringExpiresBeforeCreated tests a signing string where expiration is before creation.
+func TestCreateSigningStringExpiresBeforeCreated(t *testing.T) {
 	createdAt := time.Now().Unix()
 	expiresAt := createdAt - 3600 // Expiration before creation
 
@@ -106,7 +117,8 @@ func TestCreateSigningString_ExpiresBeforeCreated(t *testing.T) {
 	assert.Contains(t, signString, fmt.Sprintf("(expires): %d", expiresAt))
 }
 
-func TestCreateSigningString_MaxIntTimestamp(t *testing.T) {
+// TestCreateSigningStringMaxIntTimestamp tests a signing string with the maximum int64 timestamp.
+func TestCreateSigningStringMaxIntTimestamp(t *testing.T) {
 	createdAt := int64(9223372036854775807) // Max int64
 	expiresAt := createdAt
 
@@ -116,7 +128,8 @@ func TestCreateSigningString_MaxIntTimestamp(t *testing.T) {
 	assert.Contains(t, signString, fmt.Sprintf("(expires): %d", expiresAt))
 }
 
-func TestSignData_InvalidPrivateKeyLength(t *testing.T) {
+// TestSignDataInvalidPrivateKeyLength tests signing data with a private key that is too short.
+func TestSignDataInvalidPrivateKeyLength(t *testing.T) {
 	signingString := []byte("test signing string")
 	invalidPrivateKey := base64.StdEncoding.EncodeToString([]byte("short_key")) // Too short
 

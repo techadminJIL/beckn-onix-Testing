@@ -76,3 +76,8 @@ func (s *Impl) Sign(ctx context.Context, body []byte, privateKeyBase64 string) (
 
 	return base64.StdEncoding.EncodeToString(signature), nil
 }
+
+// Close releases resources (mock implementation returning nil).
+func (s *Impl) Close() error {
+	return nil
+}
