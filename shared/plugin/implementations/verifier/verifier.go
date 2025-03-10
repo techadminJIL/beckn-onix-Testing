@@ -49,7 +49,7 @@ func (v *Verifier) Verify(ctx context.Context, body []byte, header []byte, publi
 	createdTime := time.Unix(createdTimestamp, 0)
 	expiredTime := time.Unix(expiredTimestamp, 0)
 
-	signingString := createSigningString(body, createdTime.Unix(), expiredTime.Unix())
+	signingString := hash(body, createdTime.Unix(), expiredTime.Unix())
 
 	decodedPublicKey, err := base64.StdEncoding.DecodeString(publicKeyBase64)
 	if err != nil {
@@ -83,24 +83,27 @@ func parseAuthHeader(header string) (int64, int64, string, error) {
 
 	createdTimestamp, err := strconv.ParseInt(signatureMap["created"], 10, 64)
 	if err != nil {
+		// TODO: Return appropriate error code when Error Code Handling Module is ready
 		return 0, 0, "", fmt.Errorf("invalid created timestamp: %w", err)
 	}
 
 	expiredTimestamp, err := strconv.ParseInt(signatureMap["expires"], 10, 64)
 	if err != nil {
+		// TODO: Return appropriate error code when Error Code Handling Module is ready
 		return 0, 0, "", fmt.Errorf("invalid expires timestamp: %w", err)
 	}
 
 	signature := signatureMap["signature"]
 	if signature == "" {
+		// TODO: Return appropriate error code when Error Code Handling Module is ready
 		return 0, 0, "", fmt.Errorf("signature missing in header")
 	}
 
 	return createdTimestamp, expiredTimestamp, signature, nil
 }
 
-// createSigningString constructs a signing string for verification.
-func createSigningString(payload []byte, createdTimestamp, expiredTimestamp int64) string {
+// hash constructs a signing string for verification.
+func hash(payload []byte, createdTimestamp, expiredTimestamp int64) string {
 	hasher, _ := blake2b.New512(nil)
 	hasher.Write(payload)
 	hashSum := hasher.Sum(nil)

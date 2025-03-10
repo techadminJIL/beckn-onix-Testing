@@ -10,22 +10,22 @@ import (
 	"golang.org/x/crypto/blake2b"
 )
 
-// SigningConfig holds the configuration for the signing process.
-type SigningConfig struct {
+// Config holds the configuration for the signing process.
+type Config struct {
 }
 
 // Signer implements the Signer interface and handles the signing process.
 type Signer struct {
-	config *SigningConfig
+	config *Config
 }
 
 // NewSigner creates a new SignerImpl instance with the given configuration.
-func NewSigner(ctx context.Context, config *SigningConfig) (*Signer, error) {
+func NewSigner(ctx context.Context, config *Config) (*Signer, error) {
 	return &Signer{config: config}, nil
 }
 
-// createSigningString generates a signing string using BLAKE-512 hashing.
-func createSigningString(payload []byte, createdAt, expiresAt int64) (string, error) {
+// hash generates a signing string using BLAKE-512 hashing.
+func hash(payload []byte, createdAt, expiresAt int64) (string, error) {
 	hasher, _ := blake2b.New512(nil)
 
 	_, err := hasher.Write(payload)
@@ -39,8 +39,8 @@ func createSigningString(payload []byte, createdAt, expiresAt int64) (string, er
 	return fmt.Sprintf("(created): %d\n(expires): %d\ndigest: BLAKE-512=%s", createdAt, expiresAt, digestB64), nil
 }
 
-// signData signs the given signing string using the provided private key.
-func signData(signingString []byte, privateKeyBase64 string) ([]byte, error) {
+// generateSignature signs the given signing string using the provided private key.
+func generateSignature(signingString []byte, privateKeyBase64 string) ([]byte, error) {
 	privateKeyBytes, err := base64.StdEncoding.DecodeString(privateKeyBase64)
 	if err != nil {
 		return nil, fmt.Errorf("error decoding private key: %w", err)
@@ -56,12 +56,12 @@ func signData(signingString []byte, privateKeyBase64 string) ([]byte, error) {
 
 // Sign generates a digital signature for the provided payload.
 func (s *Signer) Sign(ctx context.Context, body []byte, privateKeyBase64 string, createdAt, expiresAt int64) (string, error) {
-	signingString, err := createSigningString(body, createdAt, expiresAt)
+	signingString, err := hash(body, createdAt, expiresAt)
 	if err != nil {
 		return "", err
 	}
 
-	signature, err := signData([]byte(signingString), privateKeyBase64)
+	signature, err := generateSignature([]byte(signingString), privateKeyBase64)
 	if err != nil {
 		return "", err
 	}

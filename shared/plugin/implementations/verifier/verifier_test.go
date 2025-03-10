@@ -7,8 +7,6 @@ import (
 	"strconv"
 	"testing"
 	"time"
-
-	"github.com/stretchr/testify/assert"
 )
 
 // generateTestKeyPair generates a new ED25519 key pair for testing.
@@ -22,7 +20,7 @@ func signTestData(privateKeyBase64 string, body []byte, createdAt, expiresAt int
 	privateKeyBytes, _ := base64.StdEncoding.DecodeString(privateKeyBase64)
 	privateKey := ed25519.PrivateKey(privateKeyBytes)
 
-	signingString := createSigningString(body, createdAt, expiresAt)
+	signingString := hash(body, createdAt, expiresAt)
 	signature := ed25519.Sign(privateKey, []byte(signingString))
 
 	return base64.StdEncoding.EncodeToString(signature)
@@ -38,59 +36,72 @@ func TestVerifySuccess(t *testing.T) {
 	body := []byte("test payload")
 	signature := signTestData(privateKeyBase64, body, createdAt, expiresAt)
 
-	header := `Signature created="` +
-		strconv.FormatInt(createdAt, 10) +
+	header := `Signature created="` + strconv.FormatInt(createdAt, 10) +
 		`", expires="` + strconv.FormatInt(expiresAt, 10) +
 		`", signature="` + signature + `"`
 
 	verifier, _ := New(context.Background(), &Config{})
-
 	valid, err := verifier.Verify(context.Background(), body, []byte(header), publicKeyBase64)
 
-	assert.NoError(t, err, "Expected no error in verification")
-	assert.True(t, valid, "Expected signature verification to succeed")
+	if err != nil {
+		t.Fatalf("Expected no error in verification, but got: %v", err)
+	}
+	if !valid {
+		t.Fatal("Expected signature verification to succeed")
+	}
 }
 
-// TestVerify_MissingAuthHeader checks if missing Authorization header causes an error.
+// TestVerifyMissingAuthHeader checks if missing Authorization header causes an error.
 func TestVerifyMissingAuthHeader(t *testing.T) {
 	verifier, _ := New(context.Background(), &Config{})
-
 	valid, err := verifier.Verify(context.Background(), []byte("test payload"), []byte(""), "dummyPublicKey")
-	assert.Error(t, err, "Expected error due to missing authorization header")
-	assert.False(t, valid)
+
+	if err == nil {
+		t.Fatal("Expected error due to missing authorization header, but got none")
+	}
+	if valid {
+		t.Fatal("Expected verification to fail due to missing authorization header")
+	}
 }
 
-// TestVerify_MalformedHeader ensures that malformed headers return an error.
+// TestVerifyMalformedHeader ensures that malformed headers return an error.
 func TestVerifyMalformedHeader(t *testing.T) {
 	verifier, _ := New(context.Background(), &Config{})
-
 	header := `InvalidSignature created="wrong"`
+
 	valid, err := verifier.Verify(context.Background(), []byte("test payload"), []byte(header), "dummyPublicKey")
 
-	assert.Error(t, err, "Expected error due to malformed header")
-	assert.False(t, valid)
+	if err == nil {
+		t.Fatal("Expected error due to malformed header, but got none")
+	}
+	if valid {
+		t.Fatal("Expected verification to fail due to malformed header")
+	}
 }
 
-// TestVerify_InvalidBase64Signature ensures that an invalid base64 signature is handled correctly.
+// TestVerifyInvalidBase64Signature ensures that an invalid base64 signature is handled correctly.
 func TestVerifyInvalidBase64Signature(t *testing.T) {
 	_, publicKeyBase64 := generateTestKeyPair()
 
 	createdAt := time.Now().Unix()
 	expiresAt := createdAt + 3600
 
-	header := `Signature created="` +
-		strconv.FormatInt(createdAt, 10) +
+	header := `Signature created="` + strconv.FormatInt(createdAt, 10) +
 		`", expires="` + strconv.FormatInt(expiresAt, 10) +
 		`", signature="!!INVALIDBASE64!!"`
 
 	verifier, _ := New(context.Background(), &Config{})
-
 	valid, err := verifier.Verify(context.Background(), []byte("test payload"), []byte(header), publicKeyBase64)
-	assert.Error(t, err, "Expected error due to invalid base64 signature")
-	assert.False(t, valid)
+
+	if err == nil {
+		t.Fatal("Expected error due to invalid base64 signature, but got none")
+	}
+	if valid {
+		t.Fatal("Expected verification to fail due to invalid base64 signature")
+	}
 }
 
-// TestVerify_ExpiredSignature ensures expired timestamps are rejected.
+// TestVerifyExpiredSignature ensures expired timestamps are rejected.
 func TestVerifyExpiredSignature(t *testing.T) {
 	privateKeyBase64, publicKeyBase64 := generateTestKeyPair()
 
@@ -100,19 +111,22 @@ func TestVerifyExpiredSignature(t *testing.T) {
 	body := []byte("test payload")
 	signature := signTestData(privateKeyBase64, body, createdAt, expiresAt)
 
-	header := `Signature created="` +
-		strconv.FormatInt(createdAt, 10) +
+	header := `Signature created="` + strconv.FormatInt(createdAt, 10) +
 		`", expires="` + strconv.FormatInt(expiresAt, 10) +
 		`", signature="` + signature + `"`
 
 	verifier, _ := New(context.Background(), &Config{})
-
 	valid, err := verifier.Verify(context.Background(), body, []byte(header), publicKeyBase64)
-	assert.Error(t, err, "Expected error due to expired signature")
-	assert.False(t, valid)
+
+	if err == nil {
+		t.Fatal("Expected error due to expired signature, but got none")
+	}
+	if valid {
+		t.Fatal("Expected verification to fail due to expired signature")
+	}
 }
 
-// TestVerify_FutureSignature ensures future timestamps are rejected.
+// TestVerifyFutureSignature ensures future timestamps are rejected.
 func TestVerifyFutureSignature(t *testing.T) {
 	privateKeyBase64, publicKeyBase64 := generateTestKeyPair()
 
@@ -122,19 +136,22 @@ func TestVerifyFutureSignature(t *testing.T) {
 	body := []byte("test payload")
 	signature := signTestData(privateKeyBase64, body, createdAt, expiresAt)
 
-	header := `Signature created="` +
-		strconv.FormatInt(createdAt, 10) +
+	header := `Signature created="` + strconv.FormatInt(createdAt, 10) +
 		`", expires="` + strconv.FormatInt(expiresAt, 10) +
 		`", signature="` + signature + `"`
 
 	verifier, _ := New(context.Background(), &Config{})
-
 	valid, err := verifier.Verify(context.Background(), body, []byte(header), publicKeyBase64)
-	assert.Error(t, err, "Expected error due to signature not being valid yet")
-	assert.False(t, valid)
+
+	if err == nil {
+		t.Fatal("Expected error due to signature not being valid yet, but got none")
+	}
+	if valid {
+		t.Fatal("Expected verification to fail due to future signature")
+	}
 }
 
-// TestVerify_InvalidPublicKey ensures that a wrong public key results in verification failure.
+// TestVerifyInvalidPublicKey ensures that a wrong public key results in verification failure.
 func TestVerifyInvalidPublicKey(t *testing.T) {
 	privateKeyBase64, _ := generateTestKeyPair()
 	_, wrongPublicKeyBase64 := generateTestKeyPair() // Generate a different key
@@ -145,19 +162,22 @@ func TestVerifyInvalidPublicKey(t *testing.T) {
 	body := []byte("test payload")
 	signature := signTestData(privateKeyBase64, body, createdAt, expiresAt)
 
-	header := `Signature created="` +
-		strconv.FormatInt(createdAt, 10) +
+	header := `Signature created="` + strconv.FormatInt(createdAt, 10) +
 		`", expires="` + strconv.FormatInt(expiresAt, 10) +
 		`", signature="` + signature + `"`
 
 	verifier, _ := New(context.Background(), &Config{})
-
 	valid, err := verifier.Verify(context.Background(), body, []byte(header), wrongPublicKeyBase64)
-	assert.Error(t, err, "Expected error due to invalid public key")
-	assert.False(t, valid)
+
+	if err == nil {
+		t.Fatal("Expected error due to invalid public key, but got none")
+	}
+	if valid {
+		t.Fatal("Expected verification to fail due to invalid public key")
+	}
 }
 
-// TestVerify_EmptyBody ensures empty payloads do not crash the verification.
+// TestVerifyEmptyBody ensures empty payloads do not crash the verification.
 func TestVerifyEmptyBody(t *testing.T) {
 	privateKeyBase64, publicKeyBase64 := generateTestKeyPair()
 
@@ -167,21 +187,27 @@ func TestVerifyEmptyBody(t *testing.T) {
 	body := []byte("")
 	signature := signTestData(privateKeyBase64, body, createdAt, expiresAt)
 
-	header := `Signature created="` +
-		strconv.FormatInt(createdAt, 10) +
+	header := `Signature created="` + strconv.FormatInt(createdAt, 10) +
 		`", expires="` + strconv.FormatInt(expiresAt, 10) +
 		`", signature="` + signature + `"`
 
 	verifier, _ := New(context.Background(), &Config{})
-
 	valid, err := verifier.Verify(context.Background(), body, []byte(header), publicKeyBase64)
-	assert.NoError(t, err, "Expected no error for empty body verification")
-	assert.True(t, valid, "Expected empty body verification to succeed")
+
+	if err != nil {
+		t.Fatalf("Expected no error for empty body verification, but got: %v", err)
+	}
+	if !valid {
+		t.Fatal("Expected empty body verification to succeed")
+	}
 }
 
 // TestClose verifies that the Close method of Verifier returns nil without errors.
 func TestClose(t *testing.T) {
 	v := &Verifier{}
 	err := v.Close()
-	assert.NoError(t, err, "Expected Close method to return nil without errors")
+
+	if err != nil {
+		t.Fatalf("Expected Close method to return nil without errors, but got: %v", err)
+	}
 }
