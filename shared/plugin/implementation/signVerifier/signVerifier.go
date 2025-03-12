@@ -16,7 +16,7 @@ import (
 type Config struct {
 }
 
-// Verifier implements the Validator interface.
+// Verifier implements the Verifier interface.
 type Verifier struct {
 	config *Config
 }

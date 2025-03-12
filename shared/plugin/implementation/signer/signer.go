@@ -19,7 +19,7 @@ type Signer struct {
 	config *Config
 }
 
-// New creates a new SignerImpl instance with the given configuration.
+// New creates a new Signer instance with the given configuration.
 func New(ctx context.Context, config *Config) (*Signer, error) {
 	return &Signer{config: config}, nil
 }
