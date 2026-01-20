@@ -9,11 +9,16 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
+# Get script directory and repo root
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+cd "$REPO_ROOT"
+
 # Stop Docker services
 echo -e "${YELLOW}Stopping Docker services...${NC}"
 cd install
 docker compose -f docker-compose-adapter.yml down
-cd ..
+cd "$REPO_ROOT"
 echo -e "${GREEN}✅ Docker services stopped${NC}"
 
 # Stop mock backend

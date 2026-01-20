@@ -10,11 +10,10 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m' # No Color
 
-# Check if running from correct directory
-if [ ! -f "quick-start.sh" ]; then
-    echo -e "${RED}❌ Please run this script from the beckn-onix directory${NC}"
-    exit 1
-fi
+# Get script directory and repo root
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+cd "$REPO_ROOT"
 
 echo -e "${YELLOW}📋 Checking prerequisites...${NC}"
 
@@ -85,7 +84,7 @@ if command -v node &> /dev/null; then
     lsof -ti:3000 | xargs kill -9 2>/dev/null || true
     
     # Start backend in background
-    node test-backend.js > /tmp/backend.log 2>&1 &
+    node scripts/test-data/test-backend.js > /tmp/backend.log 2>&1 &
     BACKEND_PID=$!
     echo $BACKEND_PID > /tmp/backend_pid.txt
     
@@ -115,10 +114,10 @@ echo "🧪 Test it:"
 echo "   curl http://localhost:8081/health"
 echo ""
 echo "📚 Full guide:"
-echo "   cat WORKING_SETUP_GUIDE.md"
+echo "   cat docs/01-getting-started/WORKING_SETUP_GUIDE.md"
 echo ""
 echo "🛑 Stop everything:"
-echo "   ./quick-stop.sh"
+echo "   ./scripts/setup/quick-stop.sh"
 echo ""
 
 

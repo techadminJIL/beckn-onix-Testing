@@ -11,6 +11,11 @@ RED='\033[0;31m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
+# Get script directory and repo root
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+cd "$REPO_ROOT"
+
 TX_ID="full-test-$(date +%s)"
 MSG_ID="full-msg-$(date +%s)"
 TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%S.000Z")
