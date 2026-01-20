@@ -72,8 +72,8 @@ modules:
               uuidKeys: transaction_id,message_id
               role: bap
       steps:
-        - validateSign
         - addRoute
+        # validateSign removed for local testing without registry
   
   - name: bapTxnCaller
     path: /bap/caller/
@@ -119,7 +119,7 @@ modules:
               role: bap
       steps:
         - addRoute
-        - sign
+        # - sign  # Disabled for local testing without registry
   
   - name: bppTxnReceiver
     path: /bpp/receiver/
@@ -163,8 +163,8 @@ modules:
           config:
             routingConfig: ./config/local-simple-routing-BPPReceiver.yaml
       steps:
-        - validateSign
         - addRoute
+        # validateSign removed for local testing without registry
   
   - name: bppTxnCaller
     path: /bpp/caller/
@@ -205,4 +205,4 @@ modules:
           id: signer
       steps:
         - addRoute
-        - sign
+        # - sign  # Disabled for local testing without registry

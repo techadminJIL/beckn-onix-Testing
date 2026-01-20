@@ -1,5 +1,21 @@
 routingRules:
-  - domain: "retail:1.1.0"  # Retail domain
+  # ONEST Jobs domain - routes to local BPP for testing
+  - domain: "onest:jobs"
+    version: "1.0.0"
+    targetType: "url"
+    target:
+      url: "http://localhost:8081/bpp/receiver"
+    endpoints:
+      - search
+      - select
+      - init
+      - confirm
+      - status
+      - cancel
+      - update
+
+  # Retail domain (original config)
+  - domain: "retail:1.1.0"
     version: "1.1.0"
     targetType: "bpp"
     endpoints:
@@ -13,7 +29,7 @@ routingRules:
       - rating
       - support
 
-  - domain: "retail:1.1.0"  # Retail domain
+  - domain: "retail:1.1.0"
     version: "1.1.0"
     targetType: "url"
     target:
@@ -21,7 +37,7 @@ routingRules:
     endpoints:
       - search
 
-  - domain: "retail:1.1.0"  # Retail domain
+  - domain: "retail:1.1.0"
     version: "1.1.0"
     targetType: "url"
     target:

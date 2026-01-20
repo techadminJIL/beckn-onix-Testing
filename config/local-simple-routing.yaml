@@ -1,5 +1,21 @@
 routingRules:
-  - domain: "retail:1.1.0"  # Retail domain
+  # ONEST Jobs domain - routes BAP receiver callbacks to seeker backend (jobsUPI)
+  - domain: "onest:jobs"
+    version: "1.0.0"
+    targetType: "url"
+    target:
+      url: "http://host.docker.internal:4001/api/beckn/bap/callbacks"
+    endpoints:
+      - on_search
+      - on_select
+      - on_init
+      - on_confirm
+      - on_status
+      - on_cancel
+      - on_update
+
+  # Retail domain (original config)
+  - domain: "retail:1.1.0"
     version: "1.1.0"
     targetType: "bpp"
     endpoints:
@@ -13,7 +29,7 @@ routingRules:
       - rating
       - support
 
-  - domain: "retail:1.1.0"  # Retail domain
+  - domain: "retail:1.1.0"
     version: "1.1.0"
     targetType: "url"
     target:

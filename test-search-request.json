@@ -1,0 +1,33 @@
+{
+  "context": {
+    "domain": "onest:jobs",
+    "version": "1.0.0",
+    "country": "IND",
+    "city": "std:080",
+    "action": "search",
+    "core_version": "1.0.0",
+    "bap_id": "bap-network",
+    "bap_uri": "http://localhost:8081/bap/receiver",
+    "transaction_id": "550e8400-e29b-41d4-a716-446655440000",
+    "message_id": "550e8400-e29b-41d4-a716-446655440001",
+    "timestamp": "2025-10-30T14:40:00.000Z",
+    "ttl": "PT30S"
+  },
+  "message": {
+    "intent": {
+      "item": {
+        "descriptor": {
+          "name": "Software Engineer"
+        }
+      },
+      "fulfillment": {
+        "location": {
+          "city": {
+            "name": "Bangalore"
+          }
+        }
+      }
+    }
+  }
+}
+
