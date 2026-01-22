@@ -4,7 +4,17 @@ This folder contains guides for deploying BECKN-ONIX to production.
 
 ## 📋 Documentation
 
-### **[DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)** ⭐ MAIN GUIDE
+### **[PRODUCTION_SETUP_SIMPLIFIED.md](./PRODUCTION_SETUP_SIMPLIFIED.md)** ⭐ **START HERE**
+**Simplified, automated production setup guide** with one-command deployment.
+
+**Features:**
+- ✅ Automated setup script
+- ✅ Step-by-step instructions
+- ✅ Production config generation
+- ✅ Security checklist
+- ✅ Monitoring setup
+
+### **[DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)** 📖 DETAILED GUIDE
 Complete deployment guide covering:
 - Production prerequisites
 - Docker deployment

@@ -10,6 +10,12 @@ Scripts for starting and stopping BECKN-ONIX services.
 - **quick-start.sh** - Start Redis, Vault, and ONIX Adapter
 - **quick-stop.sh** - Stop all services and clean up
 
+### [deployment/](./deployment/)
+Scripts for production deployment.
+
+- **setup-production.sh** - ⭐ **Automated production setup** (one command)
+- **check-ports.sh** - Check if required ports are available
+
 ### [testing/](./testing/)
 Scripts for testing the BECKN-ONIX adapter and flows.
 

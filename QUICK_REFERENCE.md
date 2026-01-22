@@ -40,6 +40,18 @@ cd install && docker compose -f docker-compose-adapter.yml logs -f onix-adapter
 curl http://localhost:8081/health
 ```
 
+## 🚀 Production Deployment
+
+### Automated Production Setup
+```bash
+./scripts/deployment/setup-production.sh
+```
+
+### Check Ports
+```bash
+./scripts/deployment/check-ports.sh
+```
+
 ## 🧪 Testing
 
 ### Test Complete Flow
