@@ -1,0 +1,11 @@
+{
+    "subscriber_id": "jobsupi-bpp",
+    "subscriber_url": "https://your-domain.com/bpp/receiver",
+    "type": "BPP",
+    "domain": "onest:jobs",
+    "signing_public_key": "MCowBQYDK2VwAyEAlhovW2bNeQ8ZwNRMBIfKOdDfw4EBcOQ2xgAbtNqxbnM=",
+    "encryption_public_key": "MCowBQYDK2VuAyEAW/6QQ2CQK3rqJuT548MgA1xRZatiaN+rU/L3rlU4UjY=",
+    "valid_from": "2026-01-21T00:00:00Z",
+    "valid_until": "2027-01-21T00:00:00Z",
+    "status": "INITIATED"
+}

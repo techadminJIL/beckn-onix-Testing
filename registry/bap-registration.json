@@ -1,0 +1,11 @@
+{
+    "subscriber_id": "jobsupi-bap",
+    "subscriber_url": "https://your-domain.com/bap/receiver",
+    "type": "BAP",
+    "domain": "onest:jobs",
+    "signing_public_key": "MCowBQYDK2VwAyEA4SaLtP9juX0JYHo2c/JGhRvk51+D8ls+8PCf6vNPHPA=",
+    "encryption_public_key": "MCowBQYDK2VuAyEA/Qdy1IE9ZZNYqXp0Y/ZdqjkzLfIJT3i5KzC6xnX0yQQ=",
+    "valid_from": "2026-01-21T00:00:00Z",
+    "valid_until": "2027-01-21T00:00:00Z",
+    "status": "INITIATED"
+}
